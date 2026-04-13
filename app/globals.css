@@ -8,14 +8,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #ffffff; /* Takvim için beyaz kalması daha iyi olabilir */
+    --foreground: #171717;
   }
 }
 
@@ -23,4 +21,57 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* FullCalendar Modern Görünüm Düzenlemeleri */
+
+/* Butonlar */
+.fc .fc-button {
+  background-color: white !important;
+  color: #1e293b !important; /* slate-800 */
+  border: 1px solid #e2e8f0 !important; /* slate-200 */
+  border-radius: 0.75rem !important;
+  padding: 0.5rem 1.25rem !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
+  transition: all 0.2s !important;
+  text-transform: capitalize !important;
+}
+
+.fc .fc-button:hover {
+  background-color: #f8fafc !important; /* slate-50 */
+  color: #020617 !important; /* slate-950 */
+}
+
+/* Aktif Buton (Ay/Gün seçiliyken) */
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  background-color: #2563eb !important; /* blue-600 */
+  color: white !important;
+  border-color: #2563eb !important;
+}
+
+/* Takvim Başlığı (Nisan 2026 yazısı) */
+.fc .fc-toolbar-title {
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important; /* slate-900 */
+}
+
+/* Gün İsimleri (Pzt, Sal...) */
+.fc .fc-col-header-cell-cushion {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: #475569 !important; /* slate-600 */
+  text-decoration: none !important;
+  padding: 10px 0 !important;
+}
+
+/* Takvim Hücreleri */
+.fc-theme-standard td, .fc-theme-standard th {
+  border: 1px solid #f1f5f9 !important; /* slate-100 */
+}
+
+/* Bugünün hücresi */
+.fc .fc-day-today {
+  background-color: #eff6ff !important; /* blue-50 */
 }
