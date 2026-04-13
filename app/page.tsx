@@ -90,9 +90,8 @@ export default function TakvimSayfasi() {
 
         <button
           onClick={() => { if (prompt("Şifre?") === "fb1907") setIsAdmin(true); }}
-          className={`flex items-center gap-2 px-4 py-2 md:px-6 md:py-2.5 rounded-full text-white text-sm md:text-base font-bold transition-all shadow-md ${
-            isAdmin ? 'bg-green-600 shadow-green-100' : 'bg-blue-600 hover:bg-blue-700'
-          }`}
+          className={`flex items-center gap-2 px-4 py-2 md:px-6 md:py-2.5 rounded-full text-white text-sm md:text-base font-bold transition-all shadow-md ${isAdmin ? 'bg-green-600 shadow-green-100' : 'bg-blue-600 hover:bg-blue-700'
+            }`}
         >
           <LogIn className="w-4 h-4 md:w-5 md:h-5" />
           <span className="hidden xs:inline">{isAdmin ? 'Admin Aktif' : 'Giriş'}</span>
@@ -101,7 +100,7 @@ export default function TakvimSayfasi() {
       </header>
 
       {/* TAKVİM ALANI: Mobilde paddingler minimize edildi */}
-      <div className="p-2 md:p-6 max-w-[1500px] mx-auto">
+      <div className="p-1 md:p-6 max-w-[1500px] mx-auto">
         <div className="bg-white p-2 md:p-6 rounded-2xl md:rounded-3xl shadow-xl border border-slate-100">
           <FullCalendar
             key={planlar.length + (isAdmin ? "admin" : "user")}
@@ -111,12 +110,12 @@ export default function TakvimSayfasi() {
             height="auto"
             stickyHeaderDates={true}
             longPressDelay={50} // Mobilde hızlı tepki için
-            
+
             // 📱 MOBİL HEADER AYARI
             headerToolbar={{
               left: 'prev,next today',
               center: 'title',
-              right: 'dayGridMonth,timeGridDay' // Mobilde 'week' (Hafta) görünümünü gizlemek alanı rahatlatır
+              right: 'dayGridMonth,timeGridDay' // 'timeGridWeek' kısmını sildik ki yer açılsın
             }}
 
             buttonText={{
@@ -133,7 +132,7 @@ export default function TakvimSayfasi() {
               setDuzenlenenPlan(null);
               setSecilenTarih(info.dateStr);
             }}
-            
+
             dayCellDidMount={(info) => {
               const cellDate = info.date.toLocaleDateString('en-CA');
               const isMacDay = planlar.some(p => {
