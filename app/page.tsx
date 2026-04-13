@@ -8,11 +8,15 @@ import interactionPlugin from '@fullcalendar/interaction'
 import { CalendarDays, Clock3, LogIn, X } from 'lucide-react'
 
 export default function TakvimSayfasi() {
+
+  const today = new Date().toISOString().split('T')[0]; // ✅ FIX
+
   const [secilenTarih, setSecilenTarih] = useState<string | null>(null);
   const [planlar, setPlanlar] = useState<any[]>([]);
   const [duzenlenenPlan, setDuzenlenenPlan] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(today); // ✅ aktif gün
 
   useEffect(() => {
     setIsMobile(window.innerWidth < 768);
@@ -38,11 +42,7 @@ export default function TakvimSayfasi() {
   useEffect(() => { planlariGetir(); }, [planlariGetir]);
 
   useEffect(() => {
-    if (secilenTarih) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+    document.body.style.overflow = secilenTarih ? "hidden" : "auto";
   }, [secilenTarih]);
 
   const planSil = async (id: string) => {
@@ -52,6 +52,11 @@ export default function TakvimSayfasi() {
     setDuzenlenenPlan(null);
     await planlariGetir();
   };
+
+  // ✅ GÜNLÜK LİSTE (ASIL UX)
+  const gunlukPlanlar = planlar.filter(p =>
+    p.start.startsWith(selectedDate)
+  );
 
   const planDuzenleAc = (event: any) => {
     setDuzenlenenPlan({
@@ -93,7 +98,7 @@ export default function TakvimSayfasi() {
 
   return (
     <main className="min-h-screen bg-slate-50 pb-20">
-      
+
       {/* HEADER */}
       <header className="bg-white border-b px-4 py-3 flex justify-between items-center max-w-[1500px] mx-auto shadow-sm sticky top-0 z-40">
         <div className="flex items-center gap-2">
@@ -115,11 +120,13 @@ export default function TakvimSayfasi() {
         <div className="bg-white p-2 md:p-6 rounded-2xl shadow-xl border">
 
           <FullCalendar
-            key={planlar.length + (isAdmin ? "admin" : "user")}
             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
             initialView={isMobile ? "timeGridDay" : "dayGridMonth"}
             locale="tr"
-            height="auto"
+
+            contentHeight={600} // ✅ büyüt
+            aspectRatio={0.8}
+
             dayMaxEvents={2}
             expandRows={true}
 
@@ -129,54 +136,61 @@ export default function TakvimSayfasi() {
                 : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridDay' }
             }
 
-            buttonText={{
-              today: 'Bugün',
-              month: 'Ay',
-              day: 'Gün'
-            }}
-
             events={planlar}
 
+            // ✅ SADE EVENT
             eventContent={(arg) => {
-              const title = arg.event.title;
-              const shortTitle = title.length > 10 ? title.slice(0, 10) + "…" : title;
-
               return (
-                <div className="text-xs font-semibold truncate">
-                  {shortTitle}
+                <div className="text-[10px] leading-tight">
+                  <div className="font-bold">{arg.timeText}</div>
                 </div>
               );
             }}
 
-            eventClick={(info) => isAdmin ? planDuzenleAc(info.event) : alert("Admin gerekli")}
+            // ✅ GÜN SEÇ → LİSTEYİ GÜNCELLE
             dateClick={(info) => {
-              if (!isAdmin) return alert("Admin gerekli");
+              setSelectedDate(info.dateStr);
+              if (!isAdmin) return;
               setDuzenlenenPlan(null);
               setSecilenTarih(info.dateStr);
             }}
 
-            dayCellDidMount={(info) => {
-              const cellDate = info.date.toLocaleDateString('en-CA');
-              const isMacDay = planlar.some(p => {
-                const planDate = new Date(p.start).toLocaleDateString('en-CA');
-                return planDate === cellDate && p.extendedProps?.kategori === 'Maç';
-              });
-
-              if (isMacDay) {
-                info.el.style.setProperty('background-color', '#fffbeb', 'important');
-                info.el.style.setProperty('border-top', '4px solid #1e3a8a', 'important');
-              }
+            eventClick={(info) => {
+              setSelectedDate(info.event.startStr.split('T')[0]);
+              if (isAdmin) planDuzenleAc(info.event);
             }}
           />
         </div>
       </div>
 
-      {/* FLOATING + BUTTON */}
+      {/* 🔥 GÜNLÜK LİSTE (ASIL OLAY) */}
+      <div className="max-w-[800px] mx-auto px-4">
+        <h2 className="text-lg font-bold mb-2">
+          {selectedDate} Planları
+        </h2>
+
+        {gunlukPlanlar.length === 0 && (
+          <p className="text-gray-500 text-sm">Plan yok</p>
+        )}
+
+        {gunlukPlanlar.map(p => (
+          <div key={p.id} className="bg-white p-3 rounded-xl shadow mb-2">
+            <div className="text-sm font-bold">{p.title}</div>
+            <div className="text-xs text-gray-500">
+              {new Date(p.start).toLocaleTimeString('tr-TR', {
+                hour: '2-digit',
+                minute: '2-digit'
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* FLOAT BUTTON */}
       <button
         onClick={() => {
           if (!isAdmin) return alert("Admin gerekli");
-          const today = new Date().toISOString().split('T')[0];
-          setSecilenTarih(today);
+          setSecilenTarih(selectedDate);
         }}
         className="fixed bottom-6 right-6 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg text-2xl flex items-center justify-center"
       >
