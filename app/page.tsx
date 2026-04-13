@@ -9,18 +9,13 @@ import { CalendarDays, Clock3, LogIn, X } from 'lucide-react'
 
 export default function TakvimSayfasi() {
 
-  const today = new Date().toISOString().split('T')[0]; // ✅ FIX
+  const today = new Date().toISOString().split('T')[0];
 
   const [secilenTarih, setSecilenTarih] = useState<string | null>(null);
   const [planlar, setPlanlar] = useState<any[]>([]);
   const [duzenlenenPlan, setDuzenlenenPlan] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(today); // ✅ aktif gün
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-  }, []);
+  const [selectedDate, setSelectedDate] = useState(today);
 
   const planlariGetir = useCallback(async () => {
     const { data, error } = await supabase.from('planlar').select('*');
@@ -36,6 +31,7 @@ export default function TakvimSayfasi() {
       borderColor: p.kategori === 'Maç' ? '#1e3a8a' : 'transparent',
       extendedProps: { detay: p.detay, kategori: p.kategori }
     }));
+
     setPlanlar(formatli);
   }, []);
 
@@ -53,10 +49,10 @@ export default function TakvimSayfasi() {
     await planlariGetir();
   };
 
-  // ✅ GÜNLÜK LİSTE (ASIL UX)
-  const gunlukPlanlar = planlar.filter(p =>
-    p.start.startsWith(selectedDate)
-  );
+  // ✅ GÜNLÜK LİSTE (SIRALI)
+  const gunlukPlanlar = planlar
+    .filter(p => p.start.startsWith(selectedDate))
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
   const planDuzenleAc = (event: any) => {
     setDuzenlenenPlan({
@@ -116,45 +112,43 @@ export default function TakvimSayfasi() {
       </header>
 
       {/* TAKVİM */}
-      <div className="p-1 md:p-6 max-w-[1500px] mx-auto">
-        <div className="bg-white p-2 md:p-6 rounded-2xl shadow-xl border">
+      <div className="p-2 md:p-6 max-w-[1200px] mx-auto">
+        <div className="bg-white p-3 md:p-6 rounded-2xl shadow-xl border">
 
           <FullCalendar
             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-            initialView={isMobile ? "timeGridDay" : "dayGridMonth"}
+            initialView="dayGridMonth"
             locale="tr"
 
-            contentHeight={600} // ✅ büyüt
+            contentHeight={600}
             aspectRatio={0.8}
 
             dayMaxEvents={2}
             expandRows={true}
 
-            headerToolbar={
-              isMobile
-                ? { left: 'prev,next', center: 'title', right: '' }
-                : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridDay' }
-            }
+            headerToolbar={{
+              left: 'prev,next today',
+              center: 'title',
+              right: ''
+            }}
 
             events={planlar}
 
-            // ✅ SADE EVENT
+            // ✅ SADE EVENT (SADECE BAŞLIK)
             eventContent={(arg) => {
               return (
-                <div className="text-[10px] leading-tight">
-                  <div className="font-bold">{arg.timeText}</div>
+                <div className="text-[11px] truncate font-semibold">
+                  {arg.event.title}
                 </div>
               );
             }}
 
-            // ✅ GÜN SEÇ → LİSTEYİ GÜNCELLE
+            // ✅ GÜN SEÇ
             dateClick={(info) => {
               setSelectedDate(info.dateStr);
-              if (!isAdmin) return;
-              setDuzenlenenPlan(null);
-              setSecilenTarih(info.dateStr);
             }}
 
+            // ✅ EVENT TIKLA
             eventClick={(info) => {
               setSelectedDate(info.event.startStr.split('T')[0]);
               if (isAdmin) planDuzenleAc(info.event);
@@ -163,14 +157,14 @@ export default function TakvimSayfasi() {
         </div>
       </div>
 
-      {/* 🔥 GÜNLÜK LİSTE (ASIL OLAY) */}
-      <div className="max-w-[800px] mx-auto px-4">
+      {/* 🔥 GÜNLÜK LİSTE */}
+      <div className="max-w-[800px] mx-auto px-4 mt-4">
         <h2 className="text-lg font-bold mb-2">
           {selectedDate} Planları
         </h2>
 
         {gunlukPlanlar.length === 0 && (
-          <p className="text-gray-500 text-sm">Plan yok</p>
+          <p className="text-gray-400 text-sm">Bugün plan yok</p>
         )}
 
         {gunlukPlanlar.map(p => (
